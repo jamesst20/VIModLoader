@@ -29,6 +29,10 @@ uint32_t GetTempPathW(uint32_t cap, wchar_t* out) {
     for (size_t i = 0; i < sizeof kTemp; i++) out[i] = static_cast<wchar_t>(kTemp[i]);
     return sizeof kTemp - 1;
 }
+uint32_t GetTempPathA(uint32_t cap, char* out) {
+    if (cap < sizeof kTemp) return sizeof kTemp;
+    return memcpy(out, kTemp, sizeof kTemp), sizeof kTemp - 1;
+}
 uint32_t GetFileAttributesA(const char* name) {
     static const auto wide = reinterpret_cast<MsFn<uint32_t, const wchar_t*>>(find_windows("GetFileAttributesW"));
     wchar_t w[kPathMax];
@@ -64,7 +68,7 @@ uint32_t FormatMessageA(uint32_t, const void*, uint32_t code, uint32_t, char* ou
 }
 
 const Row kRows[] = {
-    VP_ROW(GetProcessTimes), VP_ROW(GetTempPathW), VP_ROW_AS("GetTempPath2W", GetTempPathW), VP_ROW(GetFileAttributesA), VP_ROW(SetFileAttributesW),
+    VP_ROW(GetProcessTimes), VP_ROW(GetTempPathW), VP_ROW_AS("GetTempPath2W", GetTempPathW), VP_ROW(GetTempPathA), VP_ROW(GetFileAttributesA), VP_ROW(SetFileAttributesW),
     VP_ROW(RemoveDirectoryW), VP_ROW(ReplaceFileW), VP_ROW(GetSystemDirectoryA), VP_ROW(FormatMessageA),
     VP_ROW_AS("AreFileApisANSI", one), VP_ROW_AS("GetProcessIdOfThread", our_id), VP_ROW_AS("LocalFree", nothing), VP_ROW_AS("SetStdHandle", fine),
     VP_ROW_AS("SetHandleInformation", fine), VP_ROW_AS("RtlAddFunctionTable", fine), VP_ROW_AS("RtlDeleteFunctionTable", fine),
